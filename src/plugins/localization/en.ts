@@ -200,6 +200,23 @@ export default {
         link: 'desktop version',
         kaomoji: '(^・ω・^)',
       },
+      // Gemini API settings
+      gemini: {
+        api_key: 'API Key',
+        api_key_placeholder: 'Enter your Gemini API key',
+        validate_key: 'Validate',
+        validating: 'Validating...',
+        valid: 'API key is valid',
+        invalid: 'Invalid API key',
+        change_key: 'Change Key',
+        model: 'Model',
+        model_hint: 'Select a Gemini model (recommended: gemini-3-flash-preview)',
+        system_prompt: 'System Prompt',
+        system_prompt_hint: 'Custom instructions for the translator (e.g., "Talk like a pirate", "Use casual VRChat slang")',
+        cloud_notice: 'Gemini is a cloud-based AI. An API key is required to use this service.',
+        error: 'Translation error: {error}',
+        recommended: 'Recommended',
+      },
     },
     connections: {
       title: 'Connections',

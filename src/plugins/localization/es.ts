@@ -156,6 +156,22 @@ export default {
         link: 'Aplicación de Escritorio',
         kaomoji: '(^・ω・^)',
       },
+      // Configuración de Gemini API
+      gemini: {
+        api_key: 'Clave API',
+        api_key_placeholder: 'Ingrese su clave API de Gemini',
+        validate_key: 'Validar',
+        validating: 'Validando...',
+        valid: 'Clave API válida',
+        invalid: 'Clave API inválida',
+        model: 'Modelo',
+        model_hint: 'Seleccione un modelo Gemini (recomendado: gemini-3-flash-preview)',
+        system_prompt: 'Instrucción del sistema',
+        system_prompt_hint: 'Instrucciones personalizadas para el traductor (ej., "Habla como un pirata", "Usa argot casual de VRChat")',
+        cloud_notice: 'Gemini es una IA basada en la nube. Se requiere una clave API para usar este servicio.',
+        error: 'Error de traducción: {error}',
+        recommended: 'Recomendado',
+      },
     },
     connections: {
       title: 'Conexiones',
