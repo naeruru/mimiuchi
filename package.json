@@ -28,7 +28,7 @@
     "lint:fix": "eslint . --fix"
   },
   "dependencies": {
-    "@huggingface/transformers": "^3.8.1",
+    "@huggingface/transformers": "^4.3.2",
     "@mdi/font": "^7.4.47",
     "electron-store": "^11.0.2",
     "node-osc": "^11.3.0",
@@ -44,7 +44,7 @@
     "@types/node": "^25.5.0",
     "@types/ws": "^8.18.1",
     "@vitejs/plugin-vue": "^6.0.5",
-    "electron": "^41.0.3",
+    "electron": "^45.3.1",
     "electron-builder": "^26.8.1",
     "eslint": "^10.0.3",
     "obs-websocket-js": "^5.0.8",
