@@ -1,5 +1,5 @@
 import type { PipelineType, TranslationPipeline as XenovaTranslationPipeline } from '@huggingface/transformers'
-import { env, pipeline } from '@huggingface/transformers'
+import { env, pipeline, TextStreamer } from '@huggingface/transformers'
 
 // Skip local model check
 env.allowLocalModels = false
@@ -26,16 +26,26 @@ self.onmessage = async (event) => {
         self.postMessage(progress)
       })
 
-      const output = await translator(event.data.text, {
-        tgt_lang: event.data.tgt_lang,
-        src_lang: event.data.src_lang,
-        callback_function: (x: any) => {
+      // transformers.js v4 : la sortie progressive passe par un TextStreamer
+      // (l'option callback_function directe de la v2 est ignorée en silence)
+      let partial = ''
+      const streamer = new TextStreamer(translator.tokenizer, {
+        skip_prompt: true,
+        skip_special_tokens: true,
+        callback_function: (text: string) => {
+          partial += text
           self.postMessage({
             status: 'update',
-            output: translator.tokenizer.decode(x[0].output_token_ids, { skip_special_tokens: true }),
+            output: partial,
             index: event.data.index,
           })
         },
+      })
+
+      const output = await translator(event.data.text, {
+        tgt_lang: event.data.tgt_lang,
+        src_lang: event.data.src_lang,
+        streamer,
       } as any)
 
       self.postMessage({
