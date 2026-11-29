@@ -86,7 +86,7 @@ const window_config: any = {
     // Consider using contextBridge.exposeInMainWorld
     // Read more on https://www.electronjs.org/docs/latest/tutorial/context-isolation
     // contextIsolation: false,
-    nodeIntegration: true,
+    nodeIntegration: false,
     contextIsolation: true,
   },
 }
@@ -103,11 +103,6 @@ async function createWindow() {
   else {
     win.loadFile(indexHtml)
   }
-
-  // Test actively push message to the Electron-Renderer
-  win.webContents.on('did-finish-load', () => {
-    win?.webContents.send('main-process-message', new Date().toLocaleString())
-  })
 
   // Make all links open with the browser, not with the application
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -171,22 +166,6 @@ app.on('activate', () => {
   }
 })
 
-// New window example arg: new windows url
-ipcMain.handle('open-win', (_, arg) => {
-  const childWindow = new BrowserWindow({
-    webPreferences: {
-      preload,
-      nodeIntegration: true,
-      contextIsolation: false,
-    },
-  })
-
-  if (VITE_DEV_SERVER_URL)
-    childWindow.loadURL(`${VITE_DEV_SERVER_URL}#${arg}`)
-  else
-    childWindow.loadFile(indexHtml, { hash: arg })
-})
-
 /*
  * event listeners that listens to the event emitted by Vue component
  */
@@ -213,8 +192,16 @@ ipcMain.on('typing-text-event', (event, args) => {
 // event for sending text
 const text_queue: string[] = []
 let queue_running = false
-ipcMain.on('send-text-event', (event, args) => {
-  args = JSON.parse(args)
+ipcMain.on('send-text-event', (event, raw) => {
+  let args: any
+  try {
+    args = JSON.parse(raw)
+  }
+  catch {
+    return
+  }
+  if (typeof args?.transcript !== 'string')
+    return
   const new_text = args.transcript.includes(' ') ? args.transcript.match(/.{1,140}(\s|$)/g) : args.transcript.match(/.{1,140}/g)
   if (new_text)
     text_queue.push(...new_text)
@@ -234,7 +221,8 @@ ipcMain.on('send-osc-message', (event, args) => {
 let wsserver: WebSocketServer | null = null
 // websocket events
 ipcMain.on('start-mimiuchi-websocketserver', (event, args) => {
-  wsserver = new WebSocketServer({ port: args })
+  // Écoute locale uniquement : pas de connexion depuis le réseau
+  wsserver = new WebSocketServer({ host: '127.0.0.1', port: args })
 
   if (win) {
     initialize_wsserver(win, wsserver)
@@ -288,10 +276,3 @@ ipcMain.on('set-auto-open-web-app-on-launch', (event, newValue) => {
 ipcMain.on('delete-auto-open-web-app-on-launch', () => {
   store.delete('auto-open-web-app-on-launch')
 })
-
-// Translations
-//
-// Footer (user submission)
-// → Speech Store
-// → [Condition: translations are enabled]
-// → Footer ('transformers-translate-render')

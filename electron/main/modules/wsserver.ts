@@ -25,8 +25,17 @@ function initialize_wsserver(win: any, websocketserver: any) {
         win.webContents.send('mimiuchi-websocketserver-client-disconnected', false, { ip, code, reason })
       })
 
-      websocketclient.on('message', (message) => {
-        message = JSON.parse(message)
+      websocketclient.on('message', (raw) => {
+        let message: any
+        try {
+          message = JSON.parse(String(raw))
+        }
+        catch {
+          console.warn('WS => message ignoré (JSON invalide)')
+          return
+        }
+        if (!message || typeof message !== 'object')
+          return
 
         console.log(`WS => ${message.type}`)
 
