@@ -15,6 +15,9 @@
     "vue"
   ],
   "main": "dist-electron/main/index.js",
+  "engines": {
+    "node": ">=26"
+  },
   "debug": {
     "env": {
       "VITE_DEV_SERVER_URL": "http://127.0.0.1:3344/"
