@@ -28,7 +28,7 @@
             variant="outlined"
             :menu-props="{ closeOnContentClick: true }"
           >
-            <template #item="{ item }">
+            <template #item="{ internalItem: item }">
               <v-list-item @click="setProfile(item.title)">
                 <div class="d-flex align-center">
                   <v-list-item-title class="flex-grow-1">
@@ -200,7 +200,7 @@
     </v-card-text>
 
     <!-- Profile Dialog -->
-    <v-row justify="center">
+    <v-row class="justify-center">
       <Profile
         v-model="profile_dialog"
         :mode="profile_dialog_mode"
@@ -209,7 +209,7 @@
     </v-row>
 
     <!-- Profile Delete Dialog -->
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-dialog v-model="profile_delete_dialog" width="50vw">
         <v-card>
           <v-card-title>{{ t('settings.osc.triggers.profile.delete_dialog.title') }}</v-card-title>
@@ -229,7 +229,7 @@
     </v-row>
 
     <!-- Trigger Dialog -->
-    <v-row justify="center">
+    <v-row class="justify-center">
       <Trigger
         v-model="trigger_dialog"
         :mode="trigger_dialog_mode"
@@ -238,7 +238,7 @@
     </v-row>
 
     <!-- Trigger Delete Dialog -->
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-dialog v-model="trigger_delete_dialog" width="50vw">
         <v-card>
           <v-card-title>{{ t('settings.osc.triggers.trigger.delete_dialog.title') }}</v-card-title>
@@ -400,7 +400,7 @@ function confirmDeleteTriggerDialog() {
 }
 
 .trigger-panel-route {
-  /* This typography imitates Vuetify's class text-button. In the corresponding v-text-field, this class works, but Vuetify's class does not work */
+  /* This typography imitates Vuetify's class text-label-large text-uppercase. In the corresponding v-text-field, this class works, but Vuetify's class does not work */
   font-size: 0.875rem !important;
   font-weight: 500;
   line-height: 2.25rem;

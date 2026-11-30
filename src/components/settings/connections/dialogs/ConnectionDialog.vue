@@ -23,13 +23,13 @@
             <v-col :cols="12" class="d-flex justify-center text-center px-8">
               <span
                 v-if="(['websocket', 'obs'] as ConnectionTypes[]).includes(new_connection.type)"
-                class="text-subtitle-1"
+                class="text-body-large"
               >
                 {{ t('settings.connections.dialog.description.websocket') }}
               </span>
               <span
                 v-if="new_connection.type === 'webhook'"
-                class="text-subtitle-1"
+                class="text-body-large"
               >
                 {{ t('settings.connections.dialog.description.webhook') }}
                 <v-col>

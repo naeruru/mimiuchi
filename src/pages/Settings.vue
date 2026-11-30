@@ -106,7 +106,7 @@
     </template>
   </v-navigation-drawer>
 
-  <div id="settings" class="d-flex fill-height justify-center settings">
+  <v-row id="settings" class="fill-height justify-center settings ma-0">
     <v-col class="pa-0" cols="12" md="10" lg="8" xl="6">
       <router-view v-slot="{ Component }">
         <transition name="slide-up">
@@ -114,7 +114,7 @@
         </transition>
       </router-view>
     </v-col>
-  </div>
+  </v-row>
 </template>
 
 <script setup lang="ts">

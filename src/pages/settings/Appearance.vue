@@ -7,7 +7,7 @@
     <v-card-text>
       <v-row>
         <v-col :cols="12">
-          <p class="text-h6">
+          <p class="text-title-large">
             {{ t('settings.appearance.theme') }}
           </p>
         </v-col>
@@ -34,7 +34,7 @@
       </v-row>
       <v-row>
         <v-col :cols="12">
-          <p class="text-h6">
+          <p class="text-title-large">
             {{ t('settings.appearance.text.title') }}
           </p>
         </v-col>
@@ -62,10 +62,10 @@
                 return-object
                 :disabled="!fonts.length"
               >
-                <template #item="{ props, item }">
+                <template #item="{ props, internalItem: item }">
                   <v-list-item v-bind="props" :subtitle="item.raw.weight" />
                 </template>
-                <template #selection="{ item }">
+                <template #selection="{ internalItem: item }">
                   {{ `${item.raw.style} ${item.raw.weight}` }}
                 </template>
               </v-select>
@@ -167,7 +167,7 @@
         </v-col>
         <v-divider />
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between mt-1">
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-body-large">
             {{ t('settings.appearance.text.color') }}
           </v-card-title>
           <v-btn :color="text.color" width="20vw" class="ma-2" flat>
@@ -178,7 +178,7 @@
         </v-col>
         <v-divider />
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between mt-1">
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-body-large">
             {{ t('settings.appearance.text.interim_color') }}
           </v-card-title>
           <v-btn :color="text.interim_color" width="20vw" class="ma-2" flat>
@@ -189,7 +189,7 @@
         </v-col>
         <v-divider />
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between mt-1">
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-body-large">
             {{ t('settings.appearance.ui.color') }}
           </v-card-title>
           <v-btn :color="ui.color" width="20vw" class="ma-2" flat>
@@ -200,7 +200,7 @@
         </v-col>
         <v-divider />
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between mt-1">
-          <v-card-title class="text-subtitle-1" :opacity="text.outline ? 100 : 50">
+          <v-card-title class="text-body-large" :opacity="text.outline ? 100 : 50">
             {{ t('settings.appearance.text.outline.color') }}
           </v-card-title>
           <v-btn :color="text.outline_color" width="20vw" class="ma-2" flat>
@@ -213,7 +213,7 @@
       </v-row>
       <v-row>
         <v-col :cols="12">
-          <p class="text-h6">
+          <p class="text-title-large">
             {{ t('settings.appearance.footer') }}
           </p>
         </v-col>

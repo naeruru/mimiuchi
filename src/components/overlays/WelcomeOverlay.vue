@@ -16,7 +16,7 @@
           <v-img :src="logo" />
         </v-avatar>
       </template>
-      <v-card-text class="text-subtitle-1 py-2">
+      <v-card-text class="text-body-large py-2">
         {{ t('welcome.intro.description', { name: APP_NAME }) }}
       </v-card-text>
       <v-card-actions>
@@ -28,7 +28,7 @@
     <v-scroll-x-transition>
       <v-card v-if="overlay_page === 1" :title="t('welcome.controls.title')" class="mb-2 mr-8">
         <v-divider class="mb-2" />
-        <v-card-text class="text-subtitle-1 py-">
+        <v-card-text class="text-body-large py-">
           <v-icon class="me-1" color="success">
             mdi-broadcast
           </v-icon>
@@ -37,7 +37,7 @@
           </v-icon>
           <span class="subheading me-2">{{ t('welcome.controls.broadcast') }}</span>
         </v-card-text>
-        <v-card-text class="text-subtitle-1 py-2">
+        <v-card-text class="text-body-large py-2">
           <v-icon class="me-1" color="success">
             mdi-microphone
           </v-icon>
@@ -46,7 +46,7 @@
           </v-icon>
           <span class="subheading me-2">{{ t('welcome.controls.mic') }}</span>
         </v-card-text>
-        <v-card-text class="text-subtitle-1 py-2">
+        <v-card-text class="text-body-large py-2">
           <v-icon class="me-1">
             mdi-cog
           </v-icon>

@@ -50,7 +50,7 @@
                 </v-btn>
               </template>
             </v-slider>
-            <div v-if="active_device" class="text-caption d-flex flex-row-reverse mr-2">
+            <div v-if="active_device" class="text-body-small d-flex flex-row-reverse mr-2">
               <p class="text-glow">
                 {{ t('settings.stt.device') }}{{ active_device }}
               </p>

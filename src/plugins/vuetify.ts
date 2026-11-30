@@ -3,8 +3,6 @@ import type { IconProps, IconSet } from 'vuetify'
 import { h } from 'vue'
 import { createVuetify } from 'vuetify'
 
-// additional components
-import { VIconBtn } from 'vuetify/labs/VIconBtn'
 // custom icons
 import obs from '@/assets/icons/obs.vue'
 
@@ -45,8 +43,9 @@ export default createVuetify({
       forest_dark,
     },
   },
-  components: {
-    VIconBtn,
+  defaults: {
+    // Vuetify 4 ne met plus les boutons en majuscules : on garde l'aspect d'origine
+    VBtn: { class: 'text-uppercase' },
   },
   icons: {
     defaultSet: 'mdi',

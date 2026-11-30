@@ -112,7 +112,7 @@
       </v-row>
       <!-- <v-row>
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between">
-          <v-card-text class="text-subtitle-1 font-weight-medium">
+          <v-card-text class="text-body-large font-weight-medium">
             {{ t('settings.general.reset.button') }}
           </v-card-text>
           <v-btn color="error" class="mt-2">
