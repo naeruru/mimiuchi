@@ -220,8 +220,9 @@ export const useSpeechStore = defineStore('speech', () => {
         try {
           response = await fetch.post(tiktok.api, body)
         }
-        catch {
-          break
+        catch (e) {
+          console.error(e)
+          response = await fetch.post(tiktok.api, body)
         }
         if (!defaultStore.audio.src || defaultStore.audio.ended) {
           defaultStore.audio.src = `data:audio/mpeg;base64,${response.data}`
