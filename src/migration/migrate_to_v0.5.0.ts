@@ -33,14 +33,5 @@ export default function migrate_to_v0_5_0() {
       const parsed = Number.parseInt(state.port)
       state.port = Number.isNaN(parsed) ? 9000 : parsed
     }
-
-    Object.values(state.osc_profiles).forEach((triggers) => {
-      triggers.forEach((trigger) => {
-        if (typeof trigger.port !== 'number') {
-          const parsed = Number.parseInt(trigger.port as unknown as string)
-          trigger.port = Number.isNaN(parsed) ? 9000 : parsed
-        }
-      })
-    })
   })
 }

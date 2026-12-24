@@ -15,6 +15,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import SystemBar from '@/components/appbars/SystemBar.vue'
 import is_electron from '@/helpers/is_electron'
+import migrate_to_config_v2 from '@/migration/migrate_to_config_v2'
 import migrate_to_v0_5_0 from '@/migration/migrate_to_v0.5.0'
 import { global_langs } from '@/plugins/i18n'
 import { useAppearanceStore } from '@/stores/appearance'
@@ -75,7 +76,11 @@ oscStore.$patch(JSON.parse(localStorage.getItem('osc') || '{}'))
 // Migration code – start
 if (settingsStore.config_version < 1) {
   migrate_to_v0_5_0()
-  settingsStore.config_version = 1
+  settingsStore.$patch({ config_version: 1 }) // a direct assignment here would not be saved
+}
+if (settingsStore.config_version < 2) {
+  migrate_to_config_v2()
+  settingsStore.$patch({ config_version: 2 })
 }
 // Migration code – end
 
