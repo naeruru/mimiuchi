@@ -21,6 +21,7 @@ export default {
     subject_to_change: 'Subject to change',
   },
   snackbar: {
+    translation_failed: 'Translation failed.',
     version_mismatch: 'The desktop app has a different version than the web version. Consider updating, as things might break.',
     no_speech: 'Your browser does not support Web Speech API (Speech-to-text).',
     speech_recognition_error_event: {

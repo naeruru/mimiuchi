@@ -21,6 +21,7 @@ export default {
     subject_to_change: '内容可能会更改',
   },
   snackbar: {
+    translation_failed: '翻译失败。',
     version_mismatch: '桌面应用的版本与网页版本不同。建议更新，否则可能会出问题。',
     no_speech: '您的浏览器不支持 Web Speech API（语音转文本）。',
     speech_recognition_error_event: {
