@@ -9,7 +9,12 @@ declare module '*.vue' {
 
 interface Window {
   // expose in the `electron/preload/index.ts`
-  ipcRenderer: import('electron').IpcRenderer
+  ipcRenderer: Pick<import('electron').IpcRenderer, 'on' | 'off' | 'send' | 'invoke'> & {
+    removeListener: (channel: string) => void
+  }
+  // Not in the TypeScript DOM library
+  SpeechRecognition?: new () => any
+  webkitSpeechRecognition?: new () => any
 }
 
 declare const __APP_NAME__: string

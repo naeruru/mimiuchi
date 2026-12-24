@@ -25,7 +25,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vue-tsc --noEmit && vite build && electron-builder",
+    "type-check": "vue-tsc --noEmit -p tsconfig.app.json && vue-tsc --noEmit -p tsconfig.electron.json && vue-tsc --noEmit -p tsconfig.node.json",
+    "build": "npm run type-check && vite build && electron-builder",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix"

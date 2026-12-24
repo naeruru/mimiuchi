@@ -44,7 +44,7 @@ export default createVuetify({
     },
   },
   defaults: {
-    // Vuetify 4 ne met plus les boutons en majuscules : on garde l'aspect d'origine
+    // Vuetify 4 no longer uppercases buttons: keep the original look
     VBtn: { class: 'text-uppercase' },
   },
   icons: {

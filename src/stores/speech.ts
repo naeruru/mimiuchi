@@ -55,7 +55,7 @@ export const useSpeechStore = defineStore('speech', () => {
 
   function initialize_speech(language: string) {
     const defaultStore = useDefaultStore()
-    defaultStore.speech = new WebSpeech(language)
+    defaultStore.speech = new WebSpeech(language) as any
   }
 
   function toggle_listen() {

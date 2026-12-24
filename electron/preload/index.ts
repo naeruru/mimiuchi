@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
 // --------- Expose some API to the Renderer process ---------
-// Seuls les canaux réellement utilisés par l'interface sont autorisés
+// Only the channels used by the interface are allowed
 const SEND_CHANNELS = new Set([
   'close_app',
   'toggle_maximize',
@@ -57,8 +57,8 @@ contextBridge.exposeInMainWorld('ipcRenderer', {
     check(INVOKE_CHANNELS, channel)
     return ipcRenderer.invoke(channel, ...omit)
   },
-  removeListener(...args: Parameters<typeof ipcRenderer.invoke>) {
-    const [channel, ..._omit] = args
+  // Removes every listener of the channel
+  removeListener(channel: string) {
     check(RECEIVE_CHANNELS, channel)
     return ipcRenderer.removeAllListeners(channel)
   },

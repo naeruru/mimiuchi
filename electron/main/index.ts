@@ -221,7 +221,7 @@ ipcMain.on('send-osc-message', (event, args) => {
 let wsserver: WebSocketServer | null = null
 // websocket events
 ipcMain.on('start-mimiuchi-websocketserver', (event, args) => {
-  // Écoute locale uniquement : pas de connexion depuis le réseau
+  // Listen locally only: no connection from the network
   wsserver = new WebSocketServer({ host: '127.0.0.1', port: args })
 
   if (win) {

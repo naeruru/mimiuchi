@@ -14,10 +14,10 @@
         <v-col>
           <v-btn
             v-for="(theme_id, key) in theme.themes.value"
-            :key="theme_id.colors.primary"
+            :key="key"
             icon
             variant="flat"
-            :color="theme_id.colors.primary"
+            :color="theme_id.colors.primary as string"
             class="mr-2 mb-2 border-md"
             :class="(key === current_theme) ? 'theme_selected' : 'theme_unselected'"
             @click="set_theme(key)"

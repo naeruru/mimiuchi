@@ -44,7 +44,7 @@
               <v-text-field
                 v-model="new_connection.title"
                 :label="t('settings.connections.dialog.field.title')"
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
                 hide-details
               />
             </v-col>
@@ -72,7 +72,7 @@
                 :label="t('settings.connections.dialog.field.address')"
                 prefix="ws://"
                 hide-details
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
               />
             </v-col>
             <v-col :cols="4">
@@ -92,7 +92,7 @@
                 prefix="ws://"
                 placeholder="127.0.0.1"
                 hide-details
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
               />
             </v-col>
             <v-col :cols="4">
@@ -117,7 +117,7 @@
                 v-model="new_connection.obs!.source_text"
                 :label="t('settings.connections.dialog.field.text_source_name')"
                 hide-details
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
               />
             </v-col>
           </v-row>
@@ -127,7 +127,7 @@
               <v-text-field
                 v-model="new_connection.webhook!.address_full"
                 :label="t('settings.connections.dialog.field.full_address')"
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
                 hide-details
               />
             </v-col>
@@ -200,10 +200,8 @@ const model = defineModel<boolean>()
 
 const form = ref(false)
 
-const rules = {
-  requiredField: (value: string) => {
-    return !!value || 'Required'
-  },
+function required_field(value: string) {
+  return !!value || 'Required'
 }
 
 const port_number_input_attributes = {
