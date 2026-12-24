@@ -106,7 +106,7 @@
     </template>
   </v-navigation-drawer>
 
-  <div id="settings" class="d-flex fill-height justify-center settings">
+  <v-row id="settings" class="fill-height justify-center settings ma-0">
     <v-col class="pa-0" cols="12" md="10" lg="8" xl="6">
       <router-view v-slot="{ Component }">
         <transition name="slide-up">
@@ -114,23 +114,21 @@
         </transition>
       </router-view>
     </v-col>
-  </div>
+  </v-row>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 
-import { useDisplay } from 'vuetify'
-import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { useDisplay } from 'vuetify'
 import is_electron from '@/helpers/is_electron'
-import { useSettingsStore } from '@/stores/settings'
-
 import OSCUnavailable from '@/pages/tooltips/OSCUnavailable.vue'
+
 import STTUnavailable from '@/pages/tooltips/STTUnavailable.vue'
 import TranslationUnavailable from '@/pages/tooltips/TranslationUnavailable.vue'
-
-declare const window: any
+import { useSettingsStore } from '@/stores/settings'
 
 const settingsStore = useSettingsStore()
 const { smAndDown } = useDisplay()

@@ -28,7 +28,7 @@
             variant="outlined"
             :menu-props="{ closeOnContentClick: true }"
           >
-            <template #item="{ item }">
+            <template #item="{ internalItem: item }">
               <v-list-item @click="setProfile(item.title)">
                 <div class="d-flex align-center">
                   <v-list-item-title class="flex-grow-1">
@@ -78,6 +78,7 @@
       >
         <v-expansion-panel
           v-for="(trigger, i) in oscStore.osc_profiles[oscStore.current_profile]"
+          :key="i"
           class="mb-4"
         >
           <v-expansion-panel-title ripple class="trigger-panel d-flex align-center">
@@ -143,7 +144,8 @@
                   </v-col>
                   <v-col :cols="12">
                     <v-chip
-                      v-for="(keyword) in trigger.keywords"
+                      v-for="(keyword, ki) in trigger.keywords"
+                      :key="ki"
                       v-model="keyword.enabled"
                       class="mx-1 mb-2"
                       label
@@ -157,7 +159,8 @@
                     <strong>{{ t('settings.osc.triggers.trigger.assign.phrases') }}</strong>
                     <v-list density="compact">
                       <v-list-item
-                        v-for="(assign) in trigger.assigns"
+                        v-for="(assign, ai) in trigger.assigns"
+                        :key="ai"
                         :value="assign"
                         :title="assign.keyword"
                         :subtitle="displayAssignSubtitle(assign)"
@@ -197,16 +200,16 @@
     </v-card-text>
 
     <!-- Profile Dialog -->
-    <v-row justify="center">
+    <v-row class="justify-center">
       <Profile
         v-model="profile_dialog"
         :mode="profile_dialog_mode"
-        :new_name="profile_dialog_new_name"
+        :new-name="profile_dialog_new_name"
       />
     </v-row>
 
     <!-- Profile Delete Dialog -->
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-dialog v-model="profile_delete_dialog" width="50vw">
         <v-card>
           <v-card-title>{{ t('settings.osc.triggers.profile.delete_dialog.title') }}</v-card-title>
@@ -226,7 +229,7 @@
     </v-row>
 
     <!-- Trigger Dialog -->
-    <v-row justify="center">
+    <v-row class="justify-center">
       <Trigger
         v-model="trigger_dialog"
         :mode="trigger_dialog_mode"
@@ -235,7 +238,7 @@
     </v-row>
 
     <!-- Trigger Delete Dialog -->
-    <v-row justify="center">
+    <v-row class="justify-center">
       <v-dialog v-model="trigger_delete_dialog" width="50vw">
         <v-card>
           <v-card-title>{{ t('settings.osc.triggers.trigger.delete_dialog.title') }}</v-card-title>
@@ -259,9 +262,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useOSCStore } from '@/stores/osc'
 import Profile from '@/components/settings/osctriggers/dialogs/Profile.vue'
 import Trigger from '@/components/settings/osctriggers/dialogs/Trigger.vue'
+import { useOSCStore } from '@/stores/osc'
 
 const { t } = useI18n()
 const oscStore = useOSCStore()
@@ -397,7 +400,7 @@ function confirmDeleteTriggerDialog() {
 }
 
 .trigger-panel-route {
-  /* This typography imitates Vuetify's class text-button. In the corresponding v-text-field, this class works, but Vuetify's class does not work */
+  /* This typography imitates Vuetify's class text-label-large text-uppercase. In the corresponding v-text-field, this class works, but Vuetify's class does not work */
   font-size: 0.875rem !important;
   font-weight: 500;
   line-height: 2.25rem;

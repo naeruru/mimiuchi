@@ -15,7 +15,7 @@
         </v-col>
       </v-row>
 
-      <v-row v-if="speechStore.stt.type.value === 'webspeech'">
+      <v-row v-if="speechStore.stt.type === 'webspeech'">
         <v-col :cols="12">
           <v-slider
             v-model="speechStore.stt.sensitivity"
@@ -50,7 +50,7 @@
                 </v-btn>
               </template>
             </v-slider>
-            <div v-if="active_device" class="text-caption d-flex flex-row-reverse mr-2">
+            <div v-if="active_device" class="text-body-small d-flex flex-row-reverse mr-2">
               <p class="text-glow">
                 {{ t('settings.stt.device') }}{{ active_device }}
               </p>
@@ -67,7 +67,7 @@
             :label="t('settings.stt.pinned_languages')"
           >
             <v-card
-              v-for="language in speechStore.pinned_languages" class="language-card pa-2 mb-2"
+              v-for="(language, lk) in speechStore.pinned_languages" :key="lk" class="language-card pa-2 mb-2"
               :color="language.value === speechStore.stt.language ? 'primary' : 'default'"
               @click="speechStore.stt.language = language.value"
             >
@@ -97,7 +97,7 @@
               hide-details
             />
             <v-card
-              v-for="(language) in filtered_lang" class="language-card pa-2 mb-2"
+              v-for="(language, li) in filtered_lang" :key="li" class="language-card pa-2 mb-2"
               :color="language.value === speechStore.stt.language ? 'primary' : 'default'"
               @click="speechStore.stt.language = language.value"
             >
@@ -129,13 +129,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { ListItem, useSpeechStore} from '@/stores/speech'
-import { WebSpeechLangs } from '@/modules/speech'
+import type { ListItem } from '@/stores/speech'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+import { WebSpeechLangs } from '@/modules/speech'
+import { useSpeechStore } from '@/stores/speech'
 
-import is_electron from '@/helpers/is_electron'
+const { t } = useI18n()
 
 declare interface MediaDevice {
   kind?: string
@@ -154,12 +154,11 @@ const stt_options = ref([
   },
 ])
 
-const language_choice = ref('')
 const search_lang = ref('')
 
 const active_device = ref('')
-const media_devices = ref(<any>[])
-const stream = ref(<any>null)
+const media_devices = ref<any[]>([])
+const stream = ref<any>(null)
 const sensitivity = ref(0)
 const loading_media = ref(false)
 
@@ -167,26 +166,13 @@ const filtered_lang = computed(() => {
   return languages.filter(lang => `${lang.title} ${lang.value}`.toLocaleLowerCase().includes(search_lang.value.toLocaleLowerCase()))
 })
 
-watch(language_choice, (new_val) => {
-  if (new_val)
-    speechStore.stt.language = new_val
-})
-
 onUnmounted(() => {
   stop_stream()
 })
 
 onMounted(() => {
-  languages.forEach((language) => {
-    if (language.value === speechStore.stt.language)
-      language_choice.value = language.value
-  })
   get_media_devices()
 })
-
-function openURL(url: string) {
-  window.open(url, '_blank')
-}
 
 async function test_sensitivity() {
   if (stream.value) {

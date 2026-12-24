@@ -1,20 +1,20 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { useSettingsStore } from './settings'
-import { useDefaultStore } from '@/stores/default'
-import { useLogsStore } from '@/stores/logs'
-import { useAppearanceStore } from '@/stores/appearance'
-import { useOSCStore } from '@/stores/osc'
-import { useTranslationStore } from '@/stores/translation'
-import { useConnectionsStore } from '@/stores/connections'
-import { useWordReplaceStore } from '@/stores/word_replace'
+import tiktok from '@/constants/voices/tiktok'
+import yukumo from '@/constants/voices/yukumo'
 import fetch from '@/helpers/fetch'
 import is_electron from '@/helpers/is_electron'
-import { i18n } from '@/plugins/i18n'
-import { WebSpeech } from '@/modules/speech'
-import yukumo from '@/constants/voices/yukumo'
-import tiktok from '@/constants/voices/tiktok'
 import webhook from '@/helpers/webhook'
+import { WebSpeech } from '@/modules/speech'
+import { i18n } from '@/plugins/i18n'
+import { useAppearanceStore } from '@/stores/appearance'
+import { useConnectionsStore } from '@/stores/connections'
+import { useDefaultStore } from '@/stores/default'
+import { useLogsStore } from '@/stores/logs'
+import { useOSCStore } from '@/stores/osc'
+import { useTranslationStore } from '@/stores/translation'
+import { useWordReplaceStore } from '@/stores/word_replace'
+import { useSettingsStore } from './settings'
 
 export interface ListItem {
   title: string
@@ -25,14 +25,9 @@ interface PinnedLanguages {
   [key: string]: ListItem
 }
 
-declare const window: any
-
 export const useSpeechStore = defineStore('speech', () => {
   const stt_init = {
-    type: {
-      title: 'Web Speech API',
-      value: 'webspeech',
-    },
+    type: 'webspeech',
     language: 'en-US',
     confidence: 0.9,
     sensitivity: 0.0,
@@ -60,7 +55,7 @@ export const useSpeechStore = defineStore('speech', () => {
 
   function initialize_speech(language: string) {
     const defaultStore = useDefaultStore()
-    defaultStore.speech = new WebSpeech(language)
+    defaultStore.speech = new WebSpeech(language) as any
   }
 
   function toggle_listen() {
@@ -183,8 +178,7 @@ export const useSpeechStore = defineStore('speech', () => {
         logsStore.logs.push(log)
       }
 
-      const wsPayload = JSON.stringify(logsStore.logs[input_index])
-      const rendered_payload = `{"type": "text", "data": ${wsPayload}}`
+      const rendered_payload = JSON.stringify({ type: 'text', data: logsStore.logs[input_index] })
 
       if (connectionsStore.open.mimiuchi_websocket)
         connectionsStore.open.mimiuchi_websocket.send(rendered_payload)
@@ -218,7 +212,7 @@ export const useSpeechStore = defineStore('speech', () => {
     let response: any
     const defaultStore = useDefaultStore()
     switch (tts.value.type) {
-      case 'tiktok':
+      case 'tiktok': {
         const body = {
           text: input,
           voice: tiktok.voices.find(voice => voice.name === tts.value.voice)?.lang,
@@ -242,11 +236,13 @@ export const useSpeechStore = defineStore('speech', () => {
           }
         }
         break
+      }
 
-      case 'webspeech':
+      case 'webspeech': {
         const { speech } = useDefaultStore()
         speech.speak(input)
         break
+      }
 
       case 'yukumo':
         if (!defaultStore.audio.src || defaultStore.audio.ended) {
@@ -287,11 +283,6 @@ export const useSpeechStore = defineStore('speech', () => {
       return
     }
 
-    // scroll to bottom
-    const loglist = document.getElementById('loglist')
-    if (loglist)
-      loglist.scrollTop = loglist.scrollHeight
-
     if (is_electron() && oscStore.osc_text && oscStore.stt_typing && defaultStore.broadcasting)
       typing_event(true)
 
@@ -306,33 +297,22 @@ export const useSpeechStore = defineStore('speech', () => {
     }
 
     // new line delay
-    if (logsStore.wait_interval)
-      clearTimeout(logsStore.wait_interval)
-    if (text.new_line_delay >= 0) {
-      logsStore.wait_interval = setTimeout(() => {
-        logsStore.logs[logsStore.logs.length - 1].pause = true
-      }, text.new_line_delay * 1000)
-    }
+    logsStore.schedule_pause(i, text.new_line_delay)
 
     // finalized text
     if (log.isFinal) {
       logsStore.loading_result = false
 
       // translate if not translating and enabled
-      if (is_electron() && translationStore.enabled && !log.translate && !log.translation) {
+      if (translationStore.enabled && !log.translate && !log.translation) {
         logsStore.logs[i].translate = true
-        window.ipcRenderer.send('transformers-translate', {
-          text: log.transcript,
-          src_lang: translationStore.source,
-          tgt_lang: translationStore.target,
-          index: i,
-        })
+        translationStore.translate(log.transcript, i)
       }
 
       // timestamp
       logsStore.logs[i].time = new Date()
-      // text-to-speech
-      if (tts.value.enabled && tts.value.voice)
+      // text-to-speech — skip on translation callback to avoid playing twice
+      if (tts.value.enabled && tts.value.voice && !log.isTranslationFinal)
         speak(log.transcript)
 
       // fadeout text
@@ -376,18 +356,18 @@ export const useSpeechStore = defineStore('speech', () => {
         }
       }
       else if (!settingsStore.realtime_text) {
-        const wsPayload = JSON.stringify(log)
+        const wsPayload = JSON.stringify({ type: 'text', data: log })
 
         // Send to mimiuchi desktop application
         if (connectionsStore.open.mimiuchi_websocket)
-          connectionsStore.open.mimiuchi_websocket.send(`{"type": "text", "data": ${wsPayload}}`)
+          connectionsStore.open.mimiuchi_websocket.send(wsPayload)
 
         // Send to Open Broadcaster Software (OBS) WebSocket
         await connectionsStore.obs_set_text(log.transcript)
 
         // Send to user WebSockets
         for (const openConnection of connectionsStore.open.user_websockets) {
-          if (openConnection) openConnection.send(`{"type": "text", "data": ${wsPayload}}`)
+          if (openConnection) openConnection.send(wsPayload)
         }
 
         // Post to user webhooks
@@ -408,7 +388,7 @@ export const useSpeechStore = defineStore('speech', () => {
       case 'tiktok':
         voices = tiktok.voices
         break
-      case 'webspeech':
+      case 'webspeech': {
         const synth = window.speechSynthesis
         voices = synth.getVoices().map((lang: SpeechSynthesisVoice) => ({
           lang: lang.lang,
@@ -416,6 +396,7 @@ export const useSpeechStore = defineStore('speech', () => {
           local_service: lang.localService,
         } as Voice))
         break
+      }
       case 'yukumo':
         voices = yukumo.voices
         break
@@ -425,33 +406,26 @@ export const useSpeechStore = defineStore('speech', () => {
   }
 
   function pin_language(selected_language: ListItem) {
-    const pins = pinned_languages
-
     // Pin
-    pins.value[selected_language.title] = selected_language
+    pinned_languages.value[selected_language.title] = selected_language
 
     // Alphabetically sort
-    const sortedKeys = Object.keys(pins.value).sort()
+    const sortedKeys = Object.keys(pinned_languages.value).sort()
     const sortedPins = {} as PinnedLanguages
 
     sortedKeys.forEach((key) => {
-      sortedPins[key] = pins.value[key]
+      sortedPins[key] = pinned_languages.value[key]
     })
 
     pinned_languages.value = sortedPins
   }
 
   function unpin_language(selected_language: ListItem) {
-    const pins = pinned_languages
-
-    // Unpin
-    delete pins.value[selected_language.title]
+    delete pinned_languages.value[selected_language.title]
   }
 
   function is_pinned_language(selected_language: ListItem) {
-    const pins = pinned_languages
-
-    return pins.value.hasOwnProperty(selected_language.title)
+    return Object.hasOwn(pinned_languages.value, selected_language.title)
   }
 
   function post_to_user_webhooks(text: any, is_final: boolean) {

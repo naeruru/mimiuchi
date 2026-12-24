@@ -21,6 +21,7 @@ export default {
     subject_to_change: '変更の可能性があります',
   },
   snackbar: {
+    translation_failed: '翻訳に失敗しました。',
     version_mismatch: 'デスクトップ版とウェブアプリ版は別物です。壊れるかもしれないので、アップデートを検討してください。',
     no_speech: 'このブラウザはWeb Speech APIをサポートしていません（Speech-to-text）',
     speech_recognition_error_event: {

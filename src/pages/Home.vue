@@ -25,20 +25,18 @@
 </template>
 
 <script setup lang="ts">
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+
 // import {ipcRenderer} from "electron"
 import { useDisplay, useTheme } from 'vuetify'
-
-import { computed, onMounted, ref } from 'vue'
-import is_electron from '@/helpers/is_electron'
-
 import WelcomeOverlay from '@/components/overlays/WelcomeOverlay.vue'
 
-import { useSettingsStore } from '@/stores/settings'
+import is_electron from '@/helpers/is_electron'
+
 import { useAppearanceStore } from '@/stores/appearance'
 import { useLogsStore } from '@/stores/logs'
+import { useSettingsStore } from '@/stores/settings'
 import { useTranslationStore } from '@/stores/translation'
-
-declare const window: any
 
 const { height } = useDisplay()
 const theme = useTheme()
@@ -74,11 +72,19 @@ const outer_size = computed(() => {
   return `${value}px`
 })
 
+watch(logsStore.logs, () => {
+  nextTick(() => {
+    const loglist = document.getElementById('log-list')
+    if (loglist)
+      loglist.scrollTop = loglist.scrollHeight
+  })
+})
+
 onMounted(() => {
   if (appearanceStore.current_theme in theme.themes.value)
-    theme.global.name.value = appearanceStore.current_theme // Set the theme from the user's settings.
+    theme.change(appearanceStore.current_theme) // Set the theme from the user's settings.
   else
-    theme.global.name.value = 'midnight_purple'
+    theme.change('midnight_purple')
 
   overlay_main.value = settingsStore.welcome
   onResize()

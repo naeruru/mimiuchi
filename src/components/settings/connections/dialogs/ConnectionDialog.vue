@@ -23,13 +23,13 @@
             <v-col :cols="12" class="d-flex justify-center text-center px-8">
               <span
                 v-if="(['websocket', 'obs'] as ConnectionTypes[]).includes(new_connection.type)"
-                class="text-subtitle-1"
+                class="text-body-large"
               >
                 {{ t('settings.connections.dialog.description.websocket') }}
               </span>
               <span
                 v-if="new_connection.type === 'webhook'"
-                class="text-subtitle-1"
+                class="text-body-large"
               >
                 {{ t('settings.connections.dialog.description.webhook') }}
                 <v-col>
@@ -44,7 +44,7 @@
               <v-text-field
                 v-model="new_connection.title"
                 :label="t('settings.connections.dialog.field.title')"
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
                 hide-details
               />
             </v-col>
@@ -72,7 +72,7 @@
                 :label="t('settings.connections.dialog.field.address')"
                 prefix="ws://"
                 hide-details
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
               />
             </v-col>
             <v-col :cols="4">
@@ -92,7 +92,7 @@
                 prefix="ws://"
                 placeholder="127.0.0.1"
                 hide-details
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
               />
             </v-col>
             <v-col :cols="4">
@@ -117,7 +117,7 @@
                 v-model="new_connection.obs!.source_text"
                 :label="t('settings.connections.dialog.field.text_source_name')"
                 hide-details
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
               />
             </v-col>
           </v-row>
@@ -127,7 +127,7 @@
               <v-text-field
                 v-model="new_connection.webhook!.address_full"
                 :label="t('settings.connections.dialog.field.full_address')"
-                :rules="[rules.requiredField]"
+                :rules="[required_field]"
                 hide-details
               />
             </v-col>
@@ -173,12 +173,12 @@
 </template>
 
 <script setup lang="ts">
+import type OBSWebSocket from 'obs-websocket-js'
+import type { ConnectionTypes, TypeDisplayData } from '@/stores/connections'
 import { nextTick, ref, toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type OBSWebSocket from 'obs-websocket-js'
 import is_electron from '@/helpers/is_electron'
-import type { ConnectionTypes, TypeDisplayData } from '@/stores/connections'
-import { Connection, PropsWebSocket, PropsWebhook, useConnectionsStore } from '@/stores/connections'
+import { Connection, PropsWebhook, PropsWebSocket, useConnectionsStore } from '@/stores/connections'
 import { useDefaultStore } from '@/stores/default'
 
 const props = defineProps<{
@@ -193,8 +193,6 @@ const emit = defineEmits([
   'update:connectionToConfigure',
 ])
 
-declare const window: any
-
 const { t } = useI18n()
 const connectionsStore = useConnectionsStore()
 
@@ -202,10 +200,8 @@ const model = defineModel<boolean>()
 
 const form = ref(false)
 
-const rules = {
-  requiredField: (value: string) => {
-    return !!value || 'Required'
-  },
+function required_field(value: string) {
+  return !!value || 'Required'
 }
 
 const port_number_input_attributes = {
@@ -225,7 +221,7 @@ function close_dialog() {
 
 function get_connection_types() {
   return Object.entries(connectionsStore.types)
-    .filter(([type, data]: [string, TypeDisplayData]) => data.selectable) // Hide nonselectable types from the user
+    .filter(([_type, data]: [string, TypeDisplayData]) => data.selectable) // Hide nonselectable types from the user
     .map(([type, data]: [string, TypeDisplayData]) => ({
       type,
       display: data.display,

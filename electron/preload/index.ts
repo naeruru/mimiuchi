@@ -1,30 +1,67 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
 // --------- Expose some API to the Renderer process ---------
+// Only the channels used by the interface are allowed
+const SEND_CHANNELS = new Set([
+  'close_app',
+  'toggle_maximize',
+  'minimize',
+  'typing-text-event',
+  'send-text-event',
+  'send-osc-message',
+  'start-mimiuchi-websocketserver',
+  'close-mimiuchi-websocketserver',
+  'update-check',
+  'set-auto-open-web-app-on-launch',
+  'delete-auto-open-web-app-on-launch',
+])
+const INVOKE_CHANNELS = new Set([
+  'get-auto-open-web-app-on-launch',
+])
+const RECEIVE_CHANNELS = new Set([
+  'maximized_state',
+  'receive-text-event',
+  'update-check',
+  'websocket-connect',
+  'mimiuchi-websocketserver-started',
+  'mimiuchi-websocketserver-error',
+  'mimiuchi-websocketserver-close',
+  'mimiuchi-websocketserver-closed',
+  'mimiuchi-websocketserver-client-connected',
+  'mimiuchi-websocketserver-client-disconnected',
+])
+
+function check(allowed: Set<string>, channel: string) {
+  if (!allowed.has(channel))
+    throw new Error(`IPC channel not allowed: ${channel}`)
+}
+
 contextBridge.exposeInMainWorld('ipcRenderer', {
   on(...args: Parameters<typeof ipcRenderer.on>) {
     const [channel, listener] = args
+    check(RECEIVE_CHANNELS, channel)
     return ipcRenderer.on(channel, (event, ...args) => listener(event, ...args))
   },
   off(...args: Parameters<typeof ipcRenderer.off>) {
     const [channel, ...omit] = args
+    check(RECEIVE_CHANNELS, channel)
     return ipcRenderer.off(channel, ...omit)
   },
   send(...args: Parameters<typeof ipcRenderer.send>) {
     const [channel, ...omit] = args
+    check(SEND_CHANNELS, channel)
     return ipcRenderer.send(channel, ...omit)
   },
   invoke(...args: Parameters<typeof ipcRenderer.invoke>) {
     const [channel, ...omit] = args
+    check(INVOKE_CHANNELS, channel)
     return ipcRenderer.invoke(channel, ...omit)
   },
-  removeListener(...args: Parameters<typeof ipcRenderer.invoke>) {
-    const [channel, ...omit] = args
+  // Removes every listener of the channel
+  removeListener(channel: string) {
+    check(RECEIVE_CHANNELS, channel)
     return ipcRenderer.removeAllListeners(channel)
   },
-
-  // You can expose other APTs you need here.
-  // ...
 })
 
 // --------- Preload scripts loading ---------
@@ -45,12 +82,12 @@ function domReady(condition: DocumentReadyState[] = ['complete', 'interactive'])
 
 const safeDOM = {
   append(parent: HTMLElement, child: HTMLElement) {
-    if (!Array.from(parent.children).find(e => e === child)) {
+    if (!Array.from(parent.children).includes(child)) {
       return parent.appendChild(child)
     }
   },
   remove(parent: HTMLElement, child: HTMLElement) {
-    if (Array.from(parent.children).find(e => e === child)) {
+    if (Array.from(parent.children).includes(child)) {
       return parent.removeChild(child)
     }
   },

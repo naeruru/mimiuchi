@@ -7,17 +7,17 @@
     <v-card-text>
       <v-row>
         <v-col :cols="12">
-          <p class="text-h6">
+          <p class="text-title-large">
             {{ t('settings.appearance.theme') }}
           </p>
         </v-col>
         <v-col>
           <v-btn
             v-for="(theme_id, key) in theme.themes.value"
-            :key="theme_id.colors.primary"
+            :key="key"
             icon
             variant="flat"
-            :color="theme_id.colors.primary"
+            :color="theme_id.colors.primary as string"
             class="mr-2 mb-2 border-md"
             :class="(key === current_theme) ? 'theme_selected' : 'theme_unselected'"
             @click="set_theme(key)"
@@ -34,7 +34,7 @@
       </v-row>
       <v-row>
         <v-col :cols="12">
-          <p class="text-h6">
+          <p class="text-title-large">
             {{ t('settings.appearance.text.title') }}
           </p>
         </v-col>
@@ -62,10 +62,10 @@
                 return-object
                 :disabled="!fonts.length"
               >
-                <template #item="{ props, item }">
+                <template #item="{ props, internalItem: item }">
                   <v-list-item v-bind="props" :subtitle="item.raw.weight" />
                 </template>
-                <template #selection="{ item }">
+                <template #selection="{ internalItem: item }">
                   {{ `${item.raw.style} ${item.raw.weight}` }}
                 </template>
               </v-select>
@@ -167,7 +167,7 @@
         </v-col>
         <v-divider />
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between mt-1">
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-body-large">
             {{ t('settings.appearance.text.color') }}
           </v-card-title>
           <v-btn :color="text.color" width="20vw" class="ma-2" flat>
@@ -178,7 +178,7 @@
         </v-col>
         <v-divider />
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between mt-1">
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-body-large">
             {{ t('settings.appearance.text.interim_color') }}
           </v-card-title>
           <v-btn :color="text.interim_color" width="20vw" class="ma-2" flat>
@@ -189,7 +189,7 @@
         </v-col>
         <v-divider />
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between mt-1">
-          <v-card-title class="text-subtitle-1">
+          <v-card-title class="text-body-large">
             {{ t('settings.appearance.ui.color') }}
           </v-card-title>
           <v-btn :color="ui.color" width="20vw" class="ma-2" flat>
@@ -200,7 +200,7 @@
         </v-col>
         <v-divider />
         <v-col :cols="12" :md="12" class="d-flex flex-no-wrap justify-space-between mt-1">
-          <v-card-title class="text-subtitle-1" :opacity="text.outline ? 100 : 50">
+          <v-card-title class="text-body-large" :opacity="text.outline ? 100 : 50">
             {{ t('settings.appearance.text.outline.color') }}
           </v-card-title>
           <v-btn :color="text.outline_color" width="20vw" class="ma-2" flat>
@@ -213,7 +213,7 @@
       </v-row>
       <v-row>
         <v-col :cols="12">
-          <p class="text-h6">
+          <p class="text-title-large">
             {{ t('settings.appearance.footer') }}
           </p>
         </v-col>
@@ -232,12 +232,12 @@
 </template>
 
 <script setup lang="ts">
-import { useTheme } from 'vuetify'
+import type { Font } from '@/helpers/get_fonts'
 import { storeToRefs } from 'pinia'
 import { onMounted, ref, watch } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import type { Font } from '@/helpers/get_fonts'
+import { useTheme } from 'vuetify'
 import { get_fonts } from '@/helpers/get_fonts'
 import { useAppearanceStore } from '@/stores/appearance'
 
@@ -275,7 +275,7 @@ function to_title_case(str: string): string {
 }
 
 function set_theme(selected_theme: string) {
-  theme.global.name.value = selected_theme // Immediately set the current theme to the selected theme
+  theme.change(selected_theme) // Immediately set the current theme to the selected theme
   current_theme.value = selected_theme // Store the setting
 }
 </script>

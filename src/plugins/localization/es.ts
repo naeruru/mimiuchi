@@ -19,6 +19,7 @@ export default {
     update: 'Actualizar',
   },
   snackbar: {
+    translation_failed: 'La traducción ha fallado.',
     version_mismatch: 'La aplicación de escritorio tiene una versión diferente a la versión web. Considere la posibilidad de actualizar, ya que la aplicación puede fallar.',
     no_speech: 'Tu navegador no es compatible con Web Speech API (Voz a Texto).',
     speech_recognition_error_event: {

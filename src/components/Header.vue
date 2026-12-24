@@ -4,7 +4,7 @@
       variant="text"
       @click.stop="settingsStore.drawer = !settingsStore.drawer"
     />
-    <v-container class="mb-7 fill-height d-flex align-center">
+    <v-container class="mb-7 fill-height d-flex align-center flex-wrap">
       <v-icon
         class="me-6 ms-4 d-none d-sm-flex"
         icon="mdi-weather-night"

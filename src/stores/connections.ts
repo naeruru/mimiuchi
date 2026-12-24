@@ -1,9 +1,9 @@
+import OBSWebSocket from 'obs-websocket-js'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import OBSWebSocket from 'obs-websocket-js'
-import { useDefaultStore } from './default'
-import { i18n } from '@/plugins/i18n'
 import is_electron from '@/helpers/is_electron'
+import { i18n } from '@/plugins/i18n'
+import { useDefaultStore } from './default'
 
 export type ConnectionTypes = 'webhook' | 'websocket' | 'obs' | 'websocketserver'
 
@@ -243,7 +243,7 @@ export const useConnectionsStore = defineStore('connections', () => {
 
       return new_connection
     }
-    catch (error: any) {
+    catch {
       defaultStore.show_snackbar('error', i18n.t('snackbar.connections.websocket_obs.failed'))
     }
   }
@@ -291,12 +291,12 @@ export const useConnectionsStore = defineStore('connections', () => {
     await new Promise<void>((resolve) => {
       const on_close = () => {
         if (ws instanceof WebSocket) ws.removeEventListener('close', on_close)
-        else if (ws instanceof OBSWebSocket) ws.off('ConnectionClosed', on_close)
+        else ws.off('ConnectionClosed', on_close)
         resolve()
       }
 
       if (ws instanceof WebSocket) ws.addEventListener('close', on_close)
-      else if (ws instanceof OBSWebSocket) ws.on('ConnectionClosed', on_close)
+      else ws.on('ConnectionClosed', on_close)
 
       disconnect_ws()
     })
@@ -343,15 +343,13 @@ export const useConnectionsStore = defineStore('connections', () => {
 
     // Broadcast start
     if (!is_electron()) {
-      const connectionsStore = useConnectionsStore()
-
       // Open core connections
-      if (connectionsStore.core_mimiuchi_websocket.enabled) connect_mimiuchi_websocket()
-      if (connectionsStore.core_obs.enabled) connect_obs()
+      if (core_mimiuchi_websocket.value.enabled) connect_mimiuchi_websocket()
+      if (core_obs.value.enabled) connect_obs()
 
       // Open user-defined connections
-      for (let i = 0; i < connectionsStore.user_websockets.length; i++) {
-        if (connectionsStore.user_websockets[i].enabled) connect_user_websocket(i)
+      for (let i = 0; i < user_websockets.value.length; i++) {
+        if (user_websockets.value[i].enabled) connect_user_websocket(i)
       }
     }
   }

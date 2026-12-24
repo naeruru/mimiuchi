@@ -1,12 +1,13 @@
 {
   "compilerOptions": {
     "target": "ES2020",
-    "module": "CommonJS",
-    "lib": ["ES2020"],
-    "moduleResolution": "node",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "types": ["node", "electron"],
+    "strict": true,
     "outDir": "./dist-electron",
-    "strict": true
+    "skipLibCheck": true
   },
   "include": ["electron/**/*"],
   "exclude": ["src/**/*", "node_modules", "dist*/**/*"]
